@@ -1,0 +1,148 @@
+import bcrypt from "bcrypt";
+import { log } from "console";
+import type { Request, Response } from "express";
+import User from "../models/user.model.ts";
+
+export const signUp = async (req: Request, res: Response) => {
+  const { fullname, email, password } = req.body;
+
+  if (!fullname || !email || !password) {
+    return res.status(400).json({
+      error: true,
+      message: "provide all user credentials please",
+    });
+  }
+
+  const check = await User.findOne({ email: email });
+  if (check) {
+    return res.status(400).json({
+      error: true,
+      message: "User already exists",
+    });
+  }
+
+  try {
+    const hashPassword = await bcrypt.hash(password, 14);
+    const user = await User.create({ fullname, email, password: hashPassword });
+    if (user) {
+      res.status(201).json({ error: false, message: "User Created" });
+      req.session.userid = user._id.toString();
+      log(req.session.userid);
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(500).json({ error: true, message: error.message });
+    } else {
+      res.status(500).json({ error: true, message: "unknown server error" });
+    }
+  }
+};
+
+export const logIn = async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({
+      error: true,
+      message: "provide all user credentials please",
+    });
+  }
+
+  try {
+    const check = await User.findOne({ email });
+
+    if (!check) {
+      return res.status(404).json({ error: true, message: "user not found" });
+    }
+    console.log(check.password);
+    console.log(check);
+    
+
+    const verify = await bcrypt.compare(password, check.password as string);
+
+    if (!verify) {
+      return res
+        .status(400)
+        .json({ error: true, message: "Incorrect password" });
+    }
+
+    req.session.userid = check._id.toString();
+    res.status(200).json({
+      error: false,
+      message: "User Logged in",
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(500).json({ error: true, message: error.message });
+    } else {
+      res.status(500).json({ error: true, message: "unknown server error" });
+    }
+  }
+};
+
+export const getUser = async (req: Request, res: Response) => {
+  const { userid } = req.session;
+  const sessionid = req.session;
+  if (!userid) {
+    return res.status(401).json({ error: true, message: "Unauthorised " });
+  }
+  try {
+    const user = await User.findById(userid);
+    if (!user) {
+      return res
+        .status(400)
+        .json({ error: true, message: "No user found, please try again" });
+    }
+
+    res.status(200).json({
+      error: false,
+      find: {
+        _id: user._id,
+        fullname: user.fullname,
+        email: user.email,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+      message: "User data set",
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(500).json({ error: true, message: error.message });
+    } else {
+      res.status(500).json({ error: true, message: "unknown server error" });
+    }
+  }
+};
+
+export const logOut = async (req: Request, res: Response) => {
+  const { userid } = req.session;
+  if (!userid) {
+    return res.status(401).json({ error: true, message: "No user to logout " });
+  }
+
+  try {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(410).json({
+          error: true,
+          Message: err,
+        });
+      }
+
+      res.clearCookie("TobiGPT").status(200).json({
+        error: false,
+        message: "User Loged out",
+      });
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(500).json({ error: true, message: error.message });
+    } else {
+      res.status(500).json({ error: true, message: "unknown server error" });
+    }
+  }
+};
+
+export const commImages = async (req: Request, res: Response) => {
+    
+}
