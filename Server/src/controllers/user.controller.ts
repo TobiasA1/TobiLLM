@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import { log } from "console";
 import type { Request, Response } from "express";
+import Chat from "../models/chat.model.ts";
 import User from "../models/user.model.ts";
 
 export const signUp = async (req: Request, res: Response) => {
@@ -56,7 +57,6 @@ export const logIn = async (req: Request, res: Response) => {
     }
     console.log(check.password);
     console.log(check);
-    
 
     const verify = await bcrypt.compare(password, check.password as string);
 
@@ -96,7 +96,7 @@ export const getUser = async (req: Request, res: Response) => {
 
     res.status(200).json({
       error: false,
-      find: {
+      user: {
         _id: user._id,
         fullname: user.fullname,
         email: user.email,
@@ -144,5 +144,34 @@ export const logOut = async (req: Request, res: Response) => {
 };
 
 export const commImages = async (req: Request, res: Response) => {
-    
-}
+  try {
+    const publishedImg = await Chat.aggregate([
+      { $unwind: "$messages" },
+      {
+        $match: {
+          "messages.isImage": true,
+          "messages.isPublished": true,
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          imageUrl: "$messages.content",
+          userName: "$userName",
+        },
+      },
+    ]);
+
+    res.status(200).json
+    ({
+      error:false,
+      images:publishedImg.reverse()
+    })
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(500).json({ error: true, message: error.message });
+    } else {
+      res.status(500).json({ error: true, message: "unknown server error" });
+    }
+  }
+};

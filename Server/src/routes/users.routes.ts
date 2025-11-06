@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  commImages,
   getUser,
   logIn,
   logOut,
@@ -13,5 +14,7 @@ userRoutes.post("/signup", signUp);
 userRoutes.post("/login", logIn);
 userRoutes.get("/get", authorize, getUser);
 userRoutes.post("/logout", authorize, logOut);
+userRoutes.get("/published", authorize, commImages);
+
 
 export default userRoutes;

@@ -9,7 +9,7 @@ const chatSchema = new mongoose.Schema(
       {
         role: { type: String, default: "user" },
         isImage: { type: Boolean, default: false },
-        content: { type: String },
+        content: { type: String,required: true },
         isPublished: { type: Boolean, default: false },
         createdAt: { type: Date, default: Date.now() },
       },

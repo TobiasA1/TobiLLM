@@ -7,4 +7,6 @@ const mykit = new ImageKit({
   urlEndpoint: process.env.IMAGEKIT_URI as string,
 });
 
+
+
 export default mykit
