@@ -3,13 +3,13 @@ export interface jsonRes {
   message: string;
   user?: {
     _id?: string | null;
-    fullname?: string;
+    fullName?: string;
     email?: string;
     createdAt?: Date;
     updatedAt?: Date;
   };
   chats?: {
-    userid?: string;
+    userId?: string;
     userName?: string;
     name?: string;
     messages?: [

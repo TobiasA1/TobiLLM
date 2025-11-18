@@ -5,9 +5,9 @@ import Chat from "../models/chat.model.ts";
 import User from "../models/user.model.ts";
 
 export const signUp = async (req: Request, res: Response) => {
-  const { fullname, email, password } = req.body;
+  const { fullName, email, password } = req.body;
 
-  if (!fullname || !email || !password) {
+  if (!fullName || !email || !password) {
     return res.status(400).json({
       error: true,
       message: "provide all user credentials please",
@@ -24,11 +24,11 @@ export const signUp = async (req: Request, res: Response) => {
 
   try {
     const hashPassword = await bcrypt.hash(password, 14);
-    const user = await User.create({ fullname, email, password: hashPassword });
+    const user = await User.create({ fullName, email, password: hashPassword });
     if (user) {
       res.status(201).json({ error: false, message: "User Created" });
-      req.session.userid = user._id.toString();
-      log(req.session.userid);
+      req.session.userId = user._id.toString();
+      log(req.session.userId);
     }
   } catch (error) {
     if (error instanceof Error) {
@@ -55,8 +55,6 @@ export const logIn = async (req: Request, res: Response) => {
     if (!check) {
       return res.status(404).json({ error: true, message: "user not found" });
     }
-    console.log(check.password);
-    console.log(check);
 
     const verify = await bcrypt.compare(password, check.password as string);
 
@@ -66,7 +64,7 @@ export const logIn = async (req: Request, res: Response) => {
         .json({ error: true, message: "Incorrect password" });
     }
 
-    req.session.userid = check._id.toString();
+    req.session.userId = check._id.toString();
     res.status(200).json({
       error: false,
       message: "User Logged in",
@@ -81,13 +79,13 @@ export const logIn = async (req: Request, res: Response) => {
 };
 
 export const getUser = async (req: Request, res: Response) => {
-  const { userid } = req.session;
+  const { userId } = req.session;
   const sessionid = req.session;
-  if (!userid) {
+  if (!userId) {
     return res.status(401).json({ error: true, message: "Unauthorised " });
   }
   try {
-    const user = await User.findById(userid);
+    const user = await User.findById(userId);
     if (!user) {
       return res
         .status(400)
@@ -98,7 +96,7 @@ export const getUser = async (req: Request, res: Response) => {
       error: false,
       user: {
         _id: user._id,
-        fullname: user.fullname,
+        fullName: user.fullName,
         email: user.email,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
@@ -115,8 +113,8 @@ export const getUser = async (req: Request, res: Response) => {
 };
 
 export const logOut = async (req: Request, res: Response) => {
-  const { userid } = req.session;
-  if (!userid) {
+  const { userId } = req.session;
+  if (!userId) {
     return res.status(401).json({ error: true, message: "No user to logout " });
   }
 
@@ -162,16 +160,29 @@ export const commImages = async (req: Request, res: Response) => {
       },
     ]);
 
-    res.status(200).json
-    ({
-      error:false,
-      images:publishedImg.reverse()
-    })
+    res.status(200).json({
+      error: false,
+      images: publishedImg.reverse(),
+    });
   } catch (error) {
     if (error instanceof Error) {
       return res.status(500).json({ error: true, message: error.message });
     } else {
       res.status(500).json({ error: true, message: "unknown server error" });
     }
+  }
+};
+
+// AUTHENTICATION ROUTE
+export const authRoute = async (req: Request, res: Response) => {
+  if (req.session.userId) {
+    return res
+      .status(200)
+      .json({ error: false, message: "authorised", user: req.session.id });
+  } else {
+    res.status(401).json({
+      error: true,
+      message: "Not authorised",
+    });
   }
 };

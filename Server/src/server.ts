@@ -14,6 +14,7 @@ app.use(express.json());
 app.use(
   cors({
     origin: process.env.CLIENT,
+    credentials:true
   })
 );
 app.use(
@@ -23,6 +24,9 @@ app.use(
     saveUninitialized: false,
     resave: false,
     cookie: {
+      httpOnly: true,
+      secure:false,
+      sameSite:"lax",
       maxAge: 60000 * 60 * 24,
     },
     store: MongoStore.create({
@@ -36,8 +40,7 @@ app.use(
 // routes
 app.use("/api/v1/user", userRoutes);
 app.use("/api/v1/chats", chatRoutes);
-app.use("/api/v1/message", messageRoutes);
-
+app.use("/api/v1/messages", messageRoutes);
 
 app.get("/", (req, res) => {
   res.status(200).json({

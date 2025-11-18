@@ -1,15 +1,15 @@
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.tsx";
+import { AllContextProvider } from "./context/AllContext.js";
 import "./index.css";
-import {AllContext} from './context/AllContext.tsx'
+import { StrictMode } from "react";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AllContext>
-      <BrowserRouter>
+    <BrowserRouter>
+      <AllContextProvider>
         <App />
-      </BrowserRouter>
-    </AllContext>
+      </AllContextProvider>
+    </BrowserRouter>
   </StrictMode>
 );

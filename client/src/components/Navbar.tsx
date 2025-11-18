@@ -1,6 +1,7 @@
+import { SidebarProvider } from "./ui/sidebar";
 
 const Navbar = () => {
-  return <div>Navbar</div>;
+  return () ;
 };
 
 export default Navbar;

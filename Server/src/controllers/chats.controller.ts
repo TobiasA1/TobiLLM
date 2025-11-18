@@ -3,10 +3,10 @@ import Chat from "../models/chat.model.ts";
 import User from "../models/user.model.ts";
 
 export const createChat = async (req: Request, res: Response) => {
-  const { userid } = req.session;
+  const { userId } = req.session;
 
   try {
-    const user = await User.findOne({ _id: userid });
+    const user = await User.findOne({ _id: userId });
     if (!user) {
       return res.status(404).json({
         errror: true,
@@ -15,8 +15,8 @@ export const createChat = async (req: Request, res: Response) => {
     }
 
     const chat = await Chat.create({
-      userid,
-      userName: user.fullname,
+      userId,
+      userName: user.fullName,
       name: "New Chat",
       messages: [],
     });
@@ -48,10 +48,10 @@ export const createChat = async (req: Request, res: Response) => {
 };
 
 export const getAllUserChat = async (req: Request, res: Response) => {
-  const { userid } = req.session;
+  const { userId } = req.session;
 
   try {
-    const chats = await Chat.find({ userid }).sort({ updatedAt: -1 });
+    const chats = await Chat.find({ userId }).sort({ updatedAt: -1 });
     if (!chats) {
       return res.status(404).json({
         errror: true,
@@ -86,8 +86,11 @@ export const getAllUserChat = async (req: Request, res: Response) => {
 };
 
 export const deleteChat = async (req: Request, res: Response) => {
-  const { userid } = req.session;
+  const { userId } = req.session;
+  
+  
   const { chatId } = req.body;
+  console.log(chatId);
   if (!chatId) {
     return res.status(400).json({
       error: true,
@@ -96,7 +99,7 @@ export const deleteChat = async (req: Request, res: Response) => {
   }
 
   try {
-    const deleted = await Chat.deleteOne({ userid, _id: chatId });
+    const deleted = await Chat.deleteOne({ userId, _id: chatId });
     if (!deleted) {
       return res.status(400).json({
         error: true,

@@ -2,7 +2,7 @@ import mongoose, { Model } from "mongoose";
 
 export interface myUser {
   _id: string;
-  fullname: string;
+  fullName: string;
   email: string;
   password: string;
   createdAt: Date;
@@ -10,7 +10,7 @@ export interface myUser {
 }
 const userSchema = new mongoose.Schema(
   {
-    fullname: { type: String },
+    fullName: { type: String },
     email: { type: String },
     password: { type: String },
   },
