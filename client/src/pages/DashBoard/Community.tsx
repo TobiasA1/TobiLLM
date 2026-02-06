@@ -48,14 +48,14 @@ const Community = () => {
       </h2>
       <div className="w-full flex-1">
         {images.length > 0 ? (
-          <div className="grid grid-cols-12 gap-4 w-full h-full flex-1">
+          <div className="grid grid-cols-12 gap-4 flex-1">
             {images.map((image, index) => {
               return (
                 <a
                   href={image.imageUrl}
                   key={index}
                   target="_blank"
-                  className="col-span-6 lg:col-span-4 xl:col-span-3 group relative block overflow-hidden rounded-lg shadow-md hover:shadow-xl transition-all duration-300"
+                  className="col-span-6 lg:col-span-4 xl:col-span-3 lg:row-span-1 group relative block overflow-hidden rounded-lg shadow-md hover:shadow-xl transition-all duration-300"
                 >
                   <img
                     src={image.imageUrl}

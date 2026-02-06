@@ -27,7 +27,8 @@ function App() {
       <Toaster />
       <div className="h-screen w-screen">
         <Routes>
-          <Route index element={<HomePage />} />
+          <Route index element={<HomePage />}>
+          </Route>
           <Route path="/login" element={<Form />} />
           <Route
             path="/dashboard"

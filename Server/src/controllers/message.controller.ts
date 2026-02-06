@@ -1,9 +1,11 @@
 import axios from "axios";
 import { type Request, type Response } from "express";
 import { OpenAIError } from "openai";
+import eMailer from "../config/emailer.config.ts";
 import mykit from "../config/imageKit.config.ts";
-import openAi from "../config/openAi.config.ts";
+import openAi from "../config/geminiAi.config.ts";
 import Chat from "../models/chat.model.ts";
+import { log } from "console";
 
 //  AI TEXT CHAT
 export const textPrompts = async (req: Request, res: Response) => {
@@ -72,30 +74,15 @@ export const imagePrompts = async (req: Request, res: Response) => {
     });
   }
 
-
-  // DEEPAI IMAGE GENERATION FUNCTION
-  const deepAiGen = async (prompt: string) => {
-    const form = new URLSearchParams();
-    form.append("text", prompt);
-    // formData.append("width", "800");
-    // formData.append("height", "800");
-
-    const { data } = await axios.post(
-      "https://api.deepai.org/api/text2img",
-      form,
-      {
-        headers: { "api-key": `${process.env.DEEPAI_KEY}` },
-      }
-    );
-
-    console.log(data);
-
-    const imageUrl = data.output_url;
-    const imageRes = await axios.get(imageUrl);
-    console.log(imageRes);
-
-    return Buffer.from(imageRes.data).toString("base64");
-  };
+  // POLLINATION IMAGE GENERATION FUNCTION
+ const polliNationGen = async (prompt: string) => {
+   const safePrompt = encodeURIComponent(prompt);
+   const url = `https://image.pollinations.ai/prompt/${safePrompt}`
+   const {data} = await axios.get(url,{
+    responseType:"arraybuffer"
+   })
+   return Buffer.from(data).toString("base64")
+ }
 
   // HUGGINFACE IMAGE GENERATION FUNCTION
   const hugginFaceGen = async (prompt: string) => {
@@ -145,17 +132,19 @@ export const imagePrompts = async (req: Request, res: Response) => {
     }
     chat.messages.push({ content: prompt });
 
-    let base64: string ='';
+    let base64: string = "";
 
     try {
-      base64 = await deepAiGen(prompt);
-    } catch (error:any) {
+      base64 = await polliNationGen(prompt);
+      log("pollination success");
+    } catch (error: any) {
       console.log(
-        "deepAI failed, trying huggingFace...",
+        "Pollination failed, trying huggingFace...",
         error.response?.data || error.message
       );
       try {
         base64 = await hugginFaceGen(prompt);
+        log("huggingFace success");
       } catch (error: any) {
         console.log(
           "HugginFace failed, trying imageKit...",
@@ -163,6 +152,7 @@ export const imagePrompts = async (req: Request, res: Response) => {
         );
         try {
           base64 = await imageKitGen(prompt);
+          log("imageKit success");
         } catch (error: any) {
           console.error(
             "imageKit failed",
@@ -171,7 +161,7 @@ export const imagePrompts = async (req: Request, res: Response) => {
           if (error instanceof Error) {
             return res.status(500).json({
               error: true,
-              message:error.message,
+              message: error.message,
             });
           } else {
             res.status(500).json({
@@ -188,8 +178,6 @@ export const imagePrompts = async (req: Request, res: Response) => {
       fileName: `${prompt.split(" ").join("-")}.png`,
       folder: "TobiLLM",
     });
-
-    console.log("upload reply:", reply);
 
     const response = {
       role: "assistant",
@@ -215,7 +203,46 @@ export const imagePrompts = async (req: Request, res: Response) => {
   }
 };
 
+export const emailMe = async (req: Request, res: Response) => {
+  const {
+    name,
+    email,
+    message,
+  }: { name: string; email: string; message: string } = req.body;
 
-export const emailMe = async () => {
-  
-}
+  if (name.length === 0 || email.length === 0 || message.length === 0) {
+    return res.status(401).json({
+      error: true,
+      message: "Name,Email and Message Must be provided",
+    });
+  }
+
+  try {
+    log(process.env.GOOGLE_USER);
+    const response = await eMailer.sendMail({
+      from: `${name} <${email}>`,
+      to: process.env.GOOGLE_USER,
+      replyTo: email,
+      text: message,
+      subject: `Contacted from ${name}`,
+      envelope: {
+        from: `${name} <${email}>`,
+        to: process.env.GOOGLE_USER,
+      },
+    });
+
+    if (response) {
+      console.log(response.accepted, response.messageId);
+      res.status(200).json({
+        error: false,
+        message: " Message Sent Thank you",
+      });
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      return res.status(500).json({ error: true, message: error.message });
+    } else {
+      res.status(500).json({ error: true, message: "unknown server error" });
+    }
+  }
+};

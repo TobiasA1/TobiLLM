@@ -1,7 +1,7 @@
 import { computed, Directive, input } from '@angular/core';
-import { cn } from '~/registry/default/lib/utils';
+import { cn } from "@/lib/utils";
 import { RdxLabelDirective } from '@radix-ng/primitives/label';
-import { ClassValue } from 'clsx';
+import  {type ClassValue } from 'clsx';
 
 @Directive({
     selector: '[oriLabel]',

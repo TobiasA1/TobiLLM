@@ -17,7 +17,7 @@ const Form = () => {
     email: "",
     password: "",
   });
-  const { chatAPI, navigate, fetchUser, loading, setLoading, checkAuth } =
+  const { chatAPI,fetchUser, loading, setLoading, checkAuth } =
     useAppContext();
   if (loading) {
     return (
@@ -73,13 +73,14 @@ const Form = () => {
       }
     } finally {
       setError(null);
+      setLoading(false)
     }
   };
 
   return (
     <div className="flex flex-col h-screen w-screen justify-center items-center border border-black gap-8">
       <div className="w-full flex gap-2 flex-col items-center justify-center">
-        <Logo className="max-w-3/10" />
+        <Logo className="w-4/10 lg:w-3/12 xl:w-2/10" />
         <p className="italic text-md">Your one Stop AI friend</p>
       </div>
 
