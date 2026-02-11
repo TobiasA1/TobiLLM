@@ -10,11 +10,10 @@ const Community = () => {
   const [loading, setloading] = useState(true);
   const { chatAPI } = useAppContext();
 
-
   const fetchImagesFn = async () => {
     try {
       const { data } = await chatAPI.get<commImg>("/user/published");
-      if (!data.error) {
+      if (!data.error && data.images[0]) {
         setImages(data.images);
         toast.success(data.message);
       } else {
@@ -31,7 +30,7 @@ const Community = () => {
     }
   };
 
-  const fetchImages = useCallback(fetchImagesFn, [chatAPI])
+  const fetchImages = useCallback(fetchImagesFn, [chatAPI]);
 
   useEffect(() => {
     fetchImages();
@@ -40,7 +39,7 @@ const Community = () => {
   if (loading) {
     return <Loading />;
   }
-  
+
   return (
     <div className="p-4 pt-12 xl:px-20 w-full mx-auto h-full overflow-y-scroll flex flex-col items-center">
       <h2 className="text-lg font-semibold mb-6 text-accent-foreground">

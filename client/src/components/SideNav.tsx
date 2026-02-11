@@ -218,7 +218,7 @@ const SideNav = ({
             <p className="text-xs">{user?.email}</p>
           </div>
         </div>
-        <LogOut onClick={logout} className="active:scale-90" />
+        <LogOut onClick={logout} className="active:scale-90 hover:scale-95 mr-1.5" />
       </footer>
     </div>
   );

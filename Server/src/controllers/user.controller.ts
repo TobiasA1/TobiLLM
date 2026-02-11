@@ -5,6 +5,7 @@ import Chat from "../models/chat.model.ts";
 import User from "../models/user.model.ts";
 
 export const signUp = async (req: Request, res: Response) => {
+  log(req.body);
   const { fullName, email, password } = req.body;
 
   if (!fullName || !email || !password) {
@@ -16,7 +17,7 @@ export const signUp = async (req: Request, res: Response) => {
 
   const check = await User.findOne({ email: email });
   if (check) {
-    return res.status(400).json({
+    return res.status(401).json({
       error: true,
       message: "User already exists",
     });
@@ -26,8 +27,8 @@ export const signUp = async (req: Request, res: Response) => {
     const hashPassword = await bcrypt.hash(password, 14);
     const user = await User.create({ fullName, email, password: hashPassword });
     if (user) {
-      res.status(201).json({ error: false, message: "User Created" });
       req.session.userId = user._id.toString();
+      res.status(201).json({ error: false, message: "User Created" });
       log(req.session.userId);
     }
   } catch (error) {

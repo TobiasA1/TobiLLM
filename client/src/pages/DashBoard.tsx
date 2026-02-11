@@ -3,7 +3,6 @@ import { useAppContext } from "@/context/AllContext";
 import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
-import Chatbox from "./DashBoard/Chatbox";
 import Loading from "./Loading";
 
 const DashBoard = () => {

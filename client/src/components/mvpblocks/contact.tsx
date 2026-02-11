@@ -79,7 +79,7 @@ export default function ContactUs() {
                   Contact
                 </h2>
                 <span className="text-primary relative z-10 w-full text-4xl font-bold tracking-tight italic md:text-5xl">
-                  Us
+                  Me
                 </span>
                 <SparklesCore
                   id="tsparticles"

@@ -16,14 +16,13 @@ const Chatbox = () => {
   const [mode, setMode] = useState<"image" | "text" | string>("text");
   const [isPublished, setIsPublished] = useState(false);
 
-  const { selectedChat, user, chatAPI} = useAppContext();
+  const { selectedChat, user, chatAPI } = useAppContext();
 
   const submitHandle = async (e: FormEvent) => {
     e.preventDefault();
-
+    setLoading(true);
     if (!user) return;
     if (prompt.length < 2) return;
-    setLoading(true);
     try {
       if (prompt.length < 2) return;
       const prompt2 = prompt;
@@ -56,8 +55,8 @@ const Chatbox = () => {
       } else {
         console.log("an unknown error occured");
       }
-    }finally{
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -65,7 +64,7 @@ const Chatbox = () => {
     if (selectedChat) {
       setmessages(selectedChat.messages);
     }
-  },[selectedChat]);
+  }, [selectedChat]);
 
   useEffect(() => {
     if (containerRef.current) {
@@ -78,13 +77,11 @@ const Chatbox = () => {
 
   return (
     <div className="flex-1 w-full borde flex flex-col justify-between m-5 lg:m-10 xl:mx-30 max-md:mt-15 2xl:pr-40 items-center">
-
       {/* CHATS */}
       <div
         ref={containerRef}
         className="h-full flex-1 mb-5 overflow-y-scroll w-full"
       >
-        
         {/* IF THERE IS NO SELECTED CHATS THEN DISPLAY */}
         {messages?.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center gap-5 flex-1">
@@ -102,7 +99,7 @@ const Chatbox = () => {
 
         {/* LOADING FOR CHAT */}
         {loading && (
-            <PulsatingDots className={`w-full justify-start ml-1`} />
+          <PulsatingDots className={`w-full justify-start p-1 my-2 mb-4`} />
         )}
       </div>
 

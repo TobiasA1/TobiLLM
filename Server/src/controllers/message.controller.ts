@@ -1,11 +1,11 @@
 import axios from "axios";
+import { log } from "console";
 import { type Request, type Response } from "express";
 import { OpenAIError } from "openai";
 import eMailer from "../config/emailer.config.ts";
-import mykit from "../config/imageKit.config.ts";
 import openAi from "../config/geminiAi.config.ts";
+import mykit from "../config/imageKit.config.ts";
 import Chat from "../models/chat.model.ts";
-import { log } from "console";
 
 //  AI TEXT CHAT
 export const textPrompts = async (req: Request, res: Response) => {
@@ -31,7 +31,7 @@ export const textPrompts = async (req: Request, res: Response) => {
     chat.messages.push({ content: prompt });
 
     const { choices } = await openAi.chat.completions.create({
-      model: "gemini-2.0-flash",
+      model: "gemini-3-flash-preview",
       messages: [
         {
           role: "user",
@@ -46,7 +46,7 @@ export const textPrompts = async (req: Request, res: Response) => {
     await chat.save();
   } catch (err) {
     if (err instanceof Error || err instanceof OpenAIError) {
-      return res.status(500).json({
+      return res.status(501).json({
         error: true,
         message: err.message + " " + err.cause,
       });
@@ -75,14 +75,14 @@ export const imagePrompts = async (req: Request, res: Response) => {
   }
 
   // POLLINATION IMAGE GENERATION FUNCTION
- const polliNationGen = async (prompt: string) => {
-   const safePrompt = encodeURIComponent(prompt);
-   const url = `https://image.pollinations.ai/prompt/${safePrompt}`
-   const {data} = await axios.get(url,{
-    responseType:"arraybuffer"
-   })
-   return Buffer.from(data).toString("base64")
- }
+  const polliNationGen = async (prompt: string) => {
+    const safePrompt = encodeURIComponent(prompt);
+    const url = `https://image.pollinations.ai/prompt/${safePrompt}`;
+    const { data } = await axios.get(url, {
+      responseType: "arraybuffer",
+    });
+    return Buffer.from(data).toString("base64");
+  };
 
   // HUGGINFACE IMAGE GENERATION FUNCTION
   const hugginFaceGen = async (prompt: string) => {
