@@ -33,8 +33,13 @@ const SideNav = ({
     chatAPI,
   } = useAppContext();
 
-  const logout = async () => {
+  const logout = async (
+    e: MouseEvent<HTMLOrSVGElement, globalThis.MouseEvent>
+  ) => {
     try {
+      e.stopPropagation();
+      const confirmation = window.confirm("Are you sure you want to logout");
+      if (!confirmation) return;
       const res = await chatAPI.post("/user/logout");
       if (!res.data.error) {
         localStorage.clear();
@@ -218,7 +223,14 @@ const SideNav = ({
             <p className="text-xs">{user?.email}</p>
           </div>
         </div>
-        <LogOut onClick={logout} className="active:scale-90 hover:scale-95 mr-1.5" />
+        <LogOut
+          onClick={(e) =>
+            toast.promise(logout(e), {
+              loading: "Logging Out....",
+            })
+          }
+          className="active:scale-90 hover:scale-95 mr-1.5"
+        />
       </footer>
     </div>
   );

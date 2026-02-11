@@ -50,8 +50,8 @@ const Chatbox = () => {
       }
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.log(error.message);
-        toast.error(error.message);
+        console.log(error.response?.data.message || error.message);
+        toast.error(error.response?.data.message || error.message);
       } else {
         console.log("an unknown error occured");
       }

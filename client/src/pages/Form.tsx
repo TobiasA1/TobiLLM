@@ -10,6 +10,7 @@ import Loading from "./Loading";
 const Form = () => {
   // state for login or register
   const [state, setState] = useState("login");
+  const [loadingg, setLoadingg] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // state for input value
   const [data, setData] = useState({
@@ -17,9 +18,8 @@ const Form = () => {
     email: "",
     password: "",
   });
-  const { chatAPI,fetchUser, loading, setLoading, checkAuth } =
-    useAppContext();
-  if (loading) {
+  const { chatAPI, fetchUser, checkAuth } = useAppContext();
+  if (loadingg) {
     return (
       <div className="w-screen h-screen border flex justify-center items-center">
         <Loading />
@@ -44,36 +44,36 @@ const Form = () => {
     if (state !== "login" && data.name.length === 0) {
       return setError("provide Your Name");
     }
+    setLoadingg(true);
 
-    const url = state === "login" ? "/user/login" : "user/signup";
+    const url = state === "login" ? "/user/login" : "/user/signup";
     try {
-      setLoading(true);
       const res = await chatAPI.post<getUserD>(url, {
         fullName: data.name,
         password: data.password,
         email: data.email,
       });
 
-      if (!res.data.error) {
+      const checkAuthentication = async () => {
+        await checkAuth();
+        await fetchUser();
         if (state === "login") {
-          toast.success("User logged in ");
-          fetchUser();
+          toast.success("User logged in");
         } else {
           toast.success("User registered");
-          fetchUser();
         }
-        checkAuth();
-      }
+      };
+      if (!res.data.error) checkAuthentication();
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.log(error.message);
-        toast.error(error.message);
+        console.log(error.response?.data.message || error.message);
+        toast.error(error.response?.data.message || error.message);
       } else {
         console.log("an unknown error occured");
       }
     } finally {
       setError(null);
-      setLoading(false)
+      setLoadingg(false);
     }
   };
 

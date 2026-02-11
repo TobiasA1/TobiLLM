@@ -19,7 +19,7 @@ export const signUp = async (req: Request, res: Response) => {
   if (check) {
     return res.status(401).json({
       error: true,
-      message: "User already exists",
+      message: `User with email ${email} already exists`,
     });
   }
 
@@ -164,6 +164,7 @@ export const commImages = async (req: Request, res: Response) => {
     res.status(200).json({
       error: false,
       images: publishedImg.reverse(),
+      message: "All published images retrieved",
     });
   } catch (error) {
     if (error instanceof Error) {
@@ -183,7 +184,7 @@ export const authRoute = async (req: Request, res: Response) => {
   } else {
     res.status(401).json({
       error: true,
-      message: "Not authorised",
+      message: "user not acknowledged",
     });
   }
 };

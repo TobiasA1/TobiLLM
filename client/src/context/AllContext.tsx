@@ -51,8 +51,11 @@ export const AllContextProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.error("fetchUser:", error.message);
-        toast.error(error.message);
+        console.error(
+          "fetchUser:",
+          error.response?.data.message || error.message
+        );
+        toast.error(error.response?.data.message || error.message);
       } else {
         console.error("fetchUser: unknown error");
       }
@@ -94,8 +97,11 @@ export const AllContextProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.error("fetchChats:", error.message);
-        toast.error(error.message);
+        console.error(
+          "fetchChats:",
+          error.response?.data.message || error.message
+        );
+        toast.error(error.response?.data.message || error.message);
       } else {
         console.error("fetchChats: unknown error");
       }
@@ -116,8 +122,11 @@ export const AllContextProvider = ({ children }: { children: ReactNode }) => {
       await fetchChats();
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.error("createnewChat:", error.message);
-        toast.error(error.message);
+        console.error(
+          "createnewChat:",
+          error.response?.data.message || error.message
+        );
+        toast.error(error.response?.data.message || error.message);
       } else {
         console.error("createnewChat: unknown error");
       }
@@ -131,7 +140,6 @@ export const AllContextProvider = ({ children }: { children: ReactNode }) => {
     try {
       const { data, status }: { data: auth; status: number } =
         await chatAPI.get("/user/auth");
-
       if (status === 304 && user) {
         return;
       }
@@ -145,8 +153,10 @@ export const AllContextProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.error("auth check:", error.message);
-        toast.error(error.message);
+        console.error(
+          "auth check:",
+          error.response?.data.message || error.message
+        );
       } else {
         console.error("auth check: unknown error");
       }
@@ -158,7 +168,7 @@ export const AllContextProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (user) {
-     fetchChats();
+      fetchChats();
     } else {
       setChats([]);
       setSelectedChat(null);
@@ -168,10 +178,9 @@ export const AllContextProvider = ({ children }: { children: ReactNode }) => {
   // Initial auth check
   useEffect(() => {
     void checkAuth();
-    // runs only once
   }, [fetchUser]);
 
-// THEME TOGGLE
+  // THEME TOGGLE
   useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("dark");
@@ -181,7 +190,7 @@ export const AllContextProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
-  // MEMOIZING VALUES 
+  // MEMOIZING VALUES
   const values = useMemo<appContextValues>(
     () => ({
       user,
