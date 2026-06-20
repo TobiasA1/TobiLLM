@@ -2,10 +2,10 @@ import axios from "axios";
 import { log } from "console";
 import { type Request, type Response } from "express";
 import { OpenAIError } from "openai";
-import eMailer from "../config/emailer.config.ts";
-import openAi from "../config/geminiAi.config.ts";
-import mykit from "../config/imageKit.config.ts";
-import Chat from "../models/chat.model.ts";
+import eMailer from "../config/emailer.config.js";
+import openAi from "../config/geminiAi.config.js";
+import mykit from "../config/imageKit.config.js";
+import Chat from "../models/chat.model.js";
 
 //  AI TEXT CHAT
 export const textPrompts = async (req: Request, res: Response) => {
@@ -104,7 +104,7 @@ export const imagePrompts = async (req: Request, res: Response) => {
         },
         responseType: "arraybuffer",
         timeout: 30000,
-      }
+      },
     );
     return Buffer.from(data).toString("base64");
   };
@@ -140,7 +140,7 @@ export const imagePrompts = async (req: Request, res: Response) => {
     } catch (error: any) {
       console.log(
         "Pollination failed, trying huggingFace...",
-        error.response?.data || error.message
+        error.response?.data || error.message,
       );
       try {
         base64 = await hugginFaceGen(prompt);
@@ -148,7 +148,7 @@ export const imagePrompts = async (req: Request, res: Response) => {
       } catch (error: any) {
         console.log(
           "HugginFace failed, trying imageKit...",
-          error.response?.data.toString() || error.message.toString()
+          error.response?.data.toString() || error.message.toString(),
         );
         try {
           base64 = await imageKitGen(prompt);
@@ -156,7 +156,7 @@ export const imagePrompts = async (req: Request, res: Response) => {
         } catch (error: any) {
           console.error(
             "imageKit failed",
-            error.response?.data.toString() || error.message.toString()
+            error.response?.data.toString() || error.message.toString(),
           );
           if (error instanceof Error) {
             return res.status(500).json({

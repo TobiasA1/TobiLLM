@@ -1,6 +1,6 @@
 import express  from 'express';
-import { emailMe, imagePrompts, textPrompts } from '../controllers/message.controller.ts';
-import { authorize } from '../middlewares/authorize.ts';
+import { emailMe, imagePrompts, textPrompts } from '../controllers/message.controller.js';
+import { authorize } from '../middlewares/authorize.js';
 
 
 const messageRoutes = express.Router()

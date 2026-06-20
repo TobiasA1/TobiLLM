@@ -1,12 +1,11 @@
+import express from "express";
 import {
   createChat,
-  getAllUserChat,
   deleteChat,
-} from "../controllers/chats.controller.ts";
-import express from "express";
+  getAllUserChat,
+} from "../controllers/chats.controller.js";
 
-import { authorize } from "../middlewares/authorize.ts";
-
+import { authorize } from "../middlewares/authorize.js";
 
 const chatRoutes = express.Router();
 

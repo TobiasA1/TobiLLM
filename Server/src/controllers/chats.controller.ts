@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import Chat from "../models/chat.model.ts";
-import User from "../models/user.model.ts";
+import Chat from "../models/chat.model.js";
+import User from "../models/user.model.js";
 
 export const createChat = async (req: Request, res: Response) => {
   const { userId } = req.session;
@@ -87,8 +87,7 @@ export const getAllUserChat = async (req: Request, res: Response) => {
 
 export const deleteChat = async (req: Request, res: Response) => {
   const { userId } = req.session;
-  
-  
+
   const { chatId } = req.body;
   console.log(chatId);
   if (!chatId) {

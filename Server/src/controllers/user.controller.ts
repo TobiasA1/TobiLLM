@@ -1,8 +1,8 @@
 import bcrypt from "bcrypt";
 import { log } from "console";
 import type { Request, Response } from "express";
-import Chat from "../models/chat.model.ts";
-import User from "../models/user.model.ts";
+import Chat from "../models/chat.model.js";
+import User from "../models/user.model.js";
 
 export const signUp = async (req: Request, res: Response) => {
   log(req.body);

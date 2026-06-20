@@ -6,8 +6,8 @@ import {
   logIn,
   logOut,
   signUp,
-} from "../controllers/user.controller.ts";
-import { authorize } from "../middlewares/authorize.ts";
+} from "../controllers/user.controller.js";
+import { authorize } from "../middlewares/authorize.js";
 
 const userRoutes = express.Router();
 

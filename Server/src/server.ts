@@ -3,9 +3,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
 import session from "express-session";
-import chatRoutes from "./routes/chats.routes.ts";
-import messageRoutes from "./routes/messages.routes.ts";
-import userRoutes from "./routes/users.routes.ts";
+import chatRoutes from "./routes/chats.routes.js";
+import messageRoutes from "./routes/messages.routes.js";
+import userRoutes from "./routes/users.routes.js";
 dotenv.config();
 const app = express();
 
@@ -14,8 +14,8 @@ app.use(express.json());
 app.use(
   cors({
     origin: process.env.CLIENT,
-    credentials:true
-  })
+    credentials: true,
+  }),
 );
 app.use(
   session({
@@ -25,8 +25,8 @@ app.use(
     resave: false,
     cookie: {
       httpOnly: true,
-      secure:false,
-      sameSite:"lax",
+      secure: false,
+      sameSite: "lax",
       maxAge: 60000 * 60 * 24,
     },
     store: MongoStore.create({
@@ -34,7 +34,7 @@ app.use(
       collectionName: "sessions",
       ttl: 60000 * 60 * 24,
     }),
-  })
+  }),
 );
 
 // routes
