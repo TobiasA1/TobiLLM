@@ -19,6 +19,11 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
+
+app.set("trust proxy", 1);
+
+const isProduction = process.env.NODE_ENV === "production";
+
 app.use(
   session({
     name: "TobiGPT",
@@ -27,8 +32,8 @@ app.use(
     resave: false,
     cookie: {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 60000 * 60 * 24,
     },
     store: MongoStore.create({

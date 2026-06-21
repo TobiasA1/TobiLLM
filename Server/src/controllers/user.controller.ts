@@ -66,9 +66,17 @@ export const logIn = async (req: Request, res: Response) => {
     }
 
     req.session.userId = check._id.toString();
-    res.status(200).json({
-      error: false,
-      message: "User Logged in",
+    req.session.save((err) => {
+      if (err) {
+        return res
+          .status(500)
+          .json({ error: true, message: "Session save failed" });
+      }
+
+      res.status(200).json({
+        error: false,
+        message: "User Logged in",
+      });
     });
   } catch (error) {
     if (error instanceof Error) {
